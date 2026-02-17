@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'">
+  <meta http-equiv="Cache-Control" content="no-store, max-age=0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>ICU Decision Support Demo</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --border: #d9dee5;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --warn: #d97706;
+      --hold: #6b7280;
+      --ok: #15803d;
+      --danger: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      background: #334155;
+      color: #fff;
+      margin-left: 8px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    button, select, input {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .hidden { display: none !important; }
+
+    .warning-bar {
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid.two {
+      grid-template-columns: 1.2fr 1fr;
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @media (max-width: 960px) {
+      .grid.two, .grid.three { grid-template-columns: 1fr; }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      padding: 10px 8px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+
+    .status {
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .status.stable { background: var(--ok); }
+    .status.warn { background: var(--warn); }
+    .status.alert { background: var(--danger); }
+    .status.hold { background: var(--hold); }
+    .status.suggest { background: var(--primary); }
+    .status.neutral { background: #475569; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 700px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: #fff;
+    }
+
+    .judge-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .judge-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 8px;
+    }
+
+    .judge-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .judge-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .judge-result {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .judge-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .option-pill {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: 11px;
+      color: #334155;
+    }
+
+    .option-pill.active {
+      border-color: #93c5fd;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .trend {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      background: #f8fafc;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .timeline {
+      border-left: 2px solid var(--border);
+      margin-left: 6px;
+      padding-left: 12px;
+    }
+
+    .event {
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .event .time {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .action-box {
+      margin-top: 6px;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid #dbeafe;
+      background: #eff6ff;
+      font-size: 12px;
+      color: #1e3a8a;
+    }
+
+    .loop-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .loop-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 1100px) {
+      .dashboard-monitor {
+        height: auto;
+      }
+      .dashboard-grid, .headline, .step-list, .judge-cards {
+        grid-template-columns: 1fr;
+      }
+      body.monitor-view {
+        overflow: auto;
+      }
+      body.monitor-view .container {
+        height: auto;
+        overflow: auto;
+      }
+    }
+
+    .step-list {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .step-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      background: #fff;
+      font-size: 12px;
+    }
+
+    .step-item.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .step-item.active {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .crrt-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .risk-high { color: #b91c1c; font-weight: 700; }
+    .risk-mid { color: #d97706; font-weight: 700; }
+    .risk-low { color: #15803d; font-weight: 700; }
+
+    .dashboard-monitor {
+      height: calc(100vh - 78px);
+      margin: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 10px;
+    }
+
+    .dashboard-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .headline {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .headline .card {
+      background: #f8fafc;
+    }
+
+    .critical {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .critical .value {
+      color: #991b1b;
+      font-size: 18px;
+    }
+
+    .dashboard-grid {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dash-panel {
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .dash-panel h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .compact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .critical-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+    }
+
+    .critical-list li {
+      margin-bottom: 2px;
+    }
+
+    .small-buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .small-buttons button {
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    body.monitor-view {
+      overflow: hidden;
+    }
+
+    body.monitor-view .container {
+      height: calc(100vh - 56px);
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab.active {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal {
+      width: min(720px, 100%);
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 14px;
+    }
+
+    .modal h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>ICU Decision Support Demo</h1>
+    <div>
+      <span class="badge">デモ用・臨床使用不可</span>
+      <span class="badge">最終判断は医療者が実施</span>
+      <span class="badge">合成データのみ</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-login" class="panel">
+      <h2>ログイン</h2>
+      <div class="toolbar">
+        <input id="user-id" placeholder="ユーザーID" value="" autocomplete="off">
+        <input id="password" type="password" placeholder="パスワード" value="" autocomplete="off">
+        <button class="primary" id="login-btn">ログイン</button>
+      </div>
+      <p class="small">この画面はデモ用の簡易ログインです。</p>
+    </section>
+
+    <section id="view-list" class="panel hidden">
+      <h2>患者一覧</h2>
+      <div class="toolbar">
+        <input id="search-text" placeholder="患者ID検索（例: P-0001）">
+        <select id="status-filter">
+          <option value="all">ステータス: すべて</option>
+          <option value="安定">安定</option>
+          <option value="注意">注意</option>
+          <option value="要確認">要確認</option>
+        </select>
+        <button id="to-settings">設定/デモモード</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Bed</th>
+            <th>患者ID</th>
+            <th>状態</th>
+            <th>最新更新</th>
+            <th>デバイス接続</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="patient-rows"></tbody>
+      </table>
+    </section>
+
+    <section id="view-dashboard" class="hidden dashboard-monitor">
+      <div class="dashboard-header">
+        <div class="toolbar">
+          <button id="back-to-list">一覧へ戻る</button>
+          <button id="open-history">履歴</button>
+          <button id="open-device-detail">デバイス詳細</button>
+          <button id="open-settings">設定/デモモード</button>
+        </div>
+        <div class="compact-row">
+          <h2 id="dashboard-title" style="margin:0;">患者ダッシュボード</h2>
+          <span class="small">デモ用・最終判断は医療者</span>
+        </div>
+        <p class="small" id="patient-meta" style="margin:4px 0 0;"></p>
+        <div class="headline">
+          <div class="card critical">
+            <div class="label">現在の重要状態</div>
+            <div class="value" id="situation-alert">循環不安定の可能性</div>
+          </div>
+          <div class="card">
+            <div class="label">優先アクション</div>
+            <div id="primary-action">輸液評価を優先</div>
+          </div>
+          <div class="card">
+            <div class="label">要確認項目</div>
+            <ul id="critical-items" class="critical-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="dash-panel">
+          <h3>バイタルとデバイス状態</h3>
+          <div class="cards" id="vital-cards"></div>
+          <div class="grid three" id="device-summary"></div>
+        </div>
+
+        <div class="dash-panel">
+          <h3>輸液判定（4択）</h3>
+          <div class="judge-cards" id="judge-cards"></div>
+          <div class="compact-row">
+            <div class="card" style="flex:1; margin:0;">
+              <div class="label">根拠サマリ</div>
+              <div id="reason-summary">MAP低下、尿量低下、CRRT除水速度上昇</div>
+            </div>
+            <div class="card" style="flex:1; margin:0;">
+              <div class="label">不足情報</div>
+              <div id="missing-summary">乳酸の最新値が未取得</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-panel">
+          <h3>トレンド（4h）</h3>
+          <div class="trend" id="trend-box"></div>
+        </div>
+
+        <div class="dash-panel">
+          <h3>クローズドループ / CRRT提案</h3>
+          <div class="step-list" id="loop-timeline"></div>
+          <div class="compact-row">
+            <div class="crrt-box" style="flex:1; margin:0;">
+              <div class="label">CRRT 除水提案</div>
+              <div id="crrt-uf-proposal"></div>
+            </div>
+            <div class="crrt-box" style="flex:1; margin:0;">
+              <div class="label">CRRT 開始/終了</div>
+              <div id="crrt-start-stop"></div>
+            </div>
+          </div>
+          <div class="crrt-box" style="margin:0;">
+            <div class="label">圧力警報予測 / 設定変更提案</div>
+            <div id="crrt-pressure-risk"></div>
+            <div class="small" id="crrt-pressure-action" style="margin-top:4px;"></div>
+          </div>
+          <div class="small-buttons">
+            <button class="primary" id="simulate-approve">提案採用（デモ）</button>
+            <button id="simulate-reassess">再評価（デモ）</button>
+            <span class="small" id="simulate-log"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-device" class="panel hidden">
+      <div class="toolbar">
+        <button id="back-to-dashboard-from-device">ダッシュボードへ戻る</button>
+        <button id="refresh-device">更新</button>
+      </div>
+      <h2>デバイス詳細</h2>
+      <div class="tabs">
+        <button class="tab active" data-tab="monitor">患者モニタ</button>
+        <button class="tab" data-tab="pump">輸液ポンプ</button>
+        <button class="tab" data-tab="crrt">CRRT装置</button>
+      </div>
+      <div id="device-content"></div>
+    </section>
+
+    <section id="view-history" class="panel hidden">
+      <div class="toolbar">
+        <button id="back-to-dashboard-from-history">ダッシュボードへ戻る</button>
+      </div>
+      <h2>判定履歴</h2>
+      <div class="timeline" id="history-list"></div>
+    </section>
+
+    <section id="view-settings" class="panel hidden">
+      <div class="toolbar">
+        <button id="back-from-settings">戻る</button>
+      </div>
+      <h2>設定 / デモモード</h2>
+      <div class="grid two">
+        <div class="card">
+          <div class="label">シナリオ選択</div>
+          <select id="scenario-select">
+            <option value="normal">安定患者</option>
+            <option value="shock">ショック疑い</option>
+            <option value="missing">情報不足</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="label">自動更新間隔</div>
+          <select>
+            <option>5秒</option>
+            <option>10秒</option>
+          </select>
+        </div>
+      </div>
+      <div class="toolbar" style="margin-top:10px;">
+        <button class="primary" id="apply-scenario">シナリオ適用</button>
+      </div>
+      <p class="small">デモでは判定は固定パターンで変化します（高度なアルゴリズム実装なし）。</p>
+    </section>
+  </main>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="modal-title"></h3>
+      <div id="modal-body"></div>
+      <div class="toolbar" style="margin-top:10px;">
+        <button id="close-modal">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const patients = [
+      { bed: "01", id: "P-0001", status: "注意", updated: "10:32:12", devices: "Moni○ Pump○ CRRT○" },
+      { bed: "02", id: "P-0002", status: "安定", updated: "10:31:58", devices: "Moni○ Pump○ CRRT-" },
+      { bed: "03", id: "P-0003", status: "要確認", updated: "10:29:10", devices: "Moni○ Pump- CRRT○" }
+    ];
+
+    const judgementMeta = {
+      need: { label: "輸液必要性", options: ["必要", "やや必要", "不要", "保留"] },
+      response: { label: "輸液反応性", options: ["高い", "中等度", "低い", "保留"] },
+      tolerance: { label: "輸液耐性", options: ["耐性あり", "耐性境界", "耐性低い", "保留"] }
+    };
+
+    const scenarioData = {
+      normal: {
+        vitals: { HR: "86 bpm", MAP: "75 mmHg", SpO2: "97 %", RR: "18 /min" },
+        trend: "MAPは安定。HRは軽度変動。",
+        trendSeries: {
+          labels: ["-4h", "-3h", "-2h", "-1h", "-30m", "Now"],
+          series: [
+            { name: "MAP(mmHg)", values: [73, 74, 75, 74, 75, 75] },
+            { name: "HR(bpm)", values: [84, 85, 86, 85, 86, 86] }
+          ]
+        },
+        judgement: {
+          need: { text: "不要", cls: "stable", action: "維持輸液のまま経過観察", reassess: "60分後再評価" },
+          response: { text: "低い", cls: "neutral", action: "ボーラス追加は見送り", reassess: "必要時のみ評価" },
+          tolerance: { text: "耐性あり", cls: "stable", action: "肺うっ血徴候の定期確認", reassess: "60分後再評価" }
+        },
+        reason: "現時点で循環は安定。積極輸液の根拠は乏しい。",
+        missing: "追加情報なし",
+        device: {
+          monitor: [["HR", "86", "84", "→"], ["MAP", "75", "74", "→"], ["SpO2", "97", "97", "→"], ["RR", "18", "18", "→"]],
+          pump: [["投与速度", "60 mL/h", "-", "→"], ["累積投与量", "920 mL", "-", "→"], ["設定目標量", "1200 mL", "-", "→"]],
+          crrt: [["血流量", "120 mL/min", "-", "→"], ["透析液流量", "1500 mL/h", "-", "→"], ["除水速度", "40 mL/h", "-", "→"], ["累積除水量", "140 mL", "-", "→"]]
+        },
+        deviceTrend: {
+          monitor: { labels: ["-25m", "-20m", "-15m", "-10m", "-5m", "Now"], series: [{ name: "MAP", values: [74, 75, 74, 75, 75, 75] }] },
+          pump: { labels: ["-25m", "-20m", "-15m", "-10m", "-5m", "Now"], series: [{ name: "投与速度", values: [58, 60, 60, 59, 60, 60] }] },
+          crrt: { labels: ["-25m", "-20m", "-15m", "-10m", "-5m", "Now"], series: [{ name: "除水速度", values: [38, 40, 40, 41, 40, 40] }] }
+        },
+        loop: [
+          { label: "状態認識", state: "done", detail: "バイタル・ポンプ・CRRTデータ同期済み" },
+          { label: "判定", state: "done", detail: "必要性: 不要 / 反応性: 低い / 耐性: あり" },
+          { label: "提案", state: "active", detail: "現行維持・過剰介入回避" },
+          { label: "実行", state: "pending", detail: "医師確認待ち" },
+          { label: "再評価", state: "pending", detail: "60分後" }
+        ],
+        crrtControl: {
+          ufProposal: "除水速度 40 mL/h 維持（循環安定）",
+          pressureRiskLevel: "低",
+          pressureRiskDetail: "回路圧トレンド安定。警報発生可能性は低い。",
+          pressureAction: "現設定維持。30分ごとに回路チェック。",
+          startStop: "継続提案（終了基準は未充足）"
+        },
+        history: [
+          { t: "10:20", item: "輸液必要性: 不要", detail: "循環安定。積極輸液の根拠なし" },
+          { t: "10:25", item: "輸液反応性: 低い", detail: "判定に十分な変動なし" },
+          { t: "10:30", item: "輸液耐性: 耐性あり", detail: "CRRTとバイタルに大きな破綻なし" }
+        ]
+      },
+      shock: {
+        vitals: { HR: "112 bpm", MAP: "62 mmHg", SpO2: "94 %", RR: "24 /min" },
+        trend: "MAP低下傾向、HR上昇傾向。",
+        trendSeries: {
+          labels: ["-4h", "-3h", "-2h", "-1h", "-30m", "Now"],
+          series: [
+            { name: "MAP(mmHg)", values: [72, 69, 67, 65, 63, 62] },
+            { name: "HR(bpm)", values: [92, 96, 101, 106, 110, 112] }
+          ]
+        },
+        judgement: {
+          need: { text: "必要", cls: "alert", action: "250 mLボーラスを提案", reassess: "15分後再評価" },
+          response: { text: "高い", cls: "suggest", action: "反応性あり。初回ボーラス許容", reassess: "MAP/HR再測定" },
+          tolerance: { text: "耐性境界", cls: "warn", action: "呼吸状態と肺うっ血徴候を並行監視", reassess: "15分後再評価" }
+        },
+        reason: "MAP低下、尿量低下、CRRT除水速度上昇。",
+        missing: "乳酸の最新値が未取得",
+        device: {
+          monitor: [["HR", "112", "109", "↑"], ["MAP", "62", "65", "↓"], ["SpO2", "94", "95", "↓"], ["RR", "24", "22", "↑"]],
+          pump: [["投与速度", "80 mL/h", "-", "↑"], ["累積投与量", "1250 mL", "-", "↑"], ["設定目標量", "1500 mL", "-", "→"]],
+          crrt: [["血流量", "130 mL/min", "-", "→"], ["透析液流量", "1800 mL/h", "-", "↑"], ["除水速度", "120 mL/h", "-", "↑"], ["累積除水量", "420 mL", "-", "↑"]]
+        },
+        deviceTrend: {
+          monitor: { labels: ["-25m", "-20m", "-15m", "-10m", "-5m", "Now"], series: [{ name: "MAP", values: [68, 67, 66, 65, 63, 62] }] },
+          pump: { labels: ["-25m", "-20m", "-15m", "-10m", "-5m", "Now"], series: [{ name: "投与速度", values: [60, 64, 70, 74, 78, 80] }] },
+          crrt: { labels: ["-25m", "-20m", "-15m", "-10m", "-5m", "Now"], series: [{ name: "除水速度", values: [80, 90, 100, 110, 118, 120] }] }
+        },
+        loop: [
+          { label: "状態認識", state: "done", detail: "循環低下 + CRRT除水増加を検出" },
+          { label: "判定", state: "done", detail: "必要性: 必要 / 反応性: 高い / 耐性: 境界" },
+          { label: "提案", state: "active", detail: "輸液ボーラス + CRRT除水減量を提案" },
+          { label: "実行", state: "pending", detail: "医師承認と看護実施待ち" },
+          { label: "再評価", state: "pending", detail: "15分後（MAP/HR/SpO2確認）" }
+        ],
+        crrtControl: {
+          ufProposal: "除水速度を 120 -> 80 mL/h に減量提案",
+          pressureRiskLevel: "中",
+          pressureRiskDetail: "直近20分で回路圧上昇傾向。警報リスク中等度。",
+          pressureAction: "血流量と回路屈曲を確認。必要時は透析液流量を段階調整。",
+          startStop: "継続提案（循環不安定時は一時除水停止を考慮）"
+        },
+        history: [
+          { t: "10:20", item: "輸液必要性: 保留", detail: "ポンプデータ遅延" },
+          { t: "10:25", item: "輸液必要性: 必要", detail: "MAP低下、尿量低下" },
+          { t: "10:27", item: "輸液反応性: 高い", detail: "変動指標改善余地あり" },
+          { t: "10:30", item: "輸液耐性: 耐性境界", detail: "CRRT除水速度上昇" }
+        ]
+      },
+      missing: {
+        vitals: { HR: "98 bpm", MAP: "68 mmHg", SpO2: "96 %", RR: "20 /min" },
+        trend: "データ欠損により評価限定。",
+        trendSeries: {
+          labels: ["-4h", "-3h", "-2h", "-1h", "-30m", "Now"],
+          series: [
+            { name: "MAP(mmHg)", values: [70, 69, 69, 68, 68, 68] },
+            { name: "HR(bpm)", values: [96, 97, 97, 98, 98, 98] }
+          ]
+        },
+        judgement: {
+          need: { text: "保留", cls: "hold", action: "乳酸採血とポンプ接続確認を優先", reassess: "データ取得後すぐ再評価" },
+          response: { text: "保留", cls: "hold", action: "反応性判定の入力不足", reassess: "入力補完待ち" },
+          tolerance: { text: "保留", cls: "hold", action: "耐性判定に必要な呼吸/画像情報不足", reassess: "入力補完待ち" }
+        },
+        reason: "参照データが不足のため判定不能。",
+        missing: "乳酸未取得、輸液ポンプ未接続、CRRTデータ遅延",
+        device: {
+          monitor: [["HR", "98", "97", "→"], ["MAP", "68", "68", "→"], ["SpO2", "96", "96", "→"], ["RR", "20", "20", "→"]],
+          pump: [["接続状態", "未接続", "-", "-"], ["最終受信", "なし", "-", "-"]],
+          crrt: [["接続状態", "接続中", "-", "-"], ["最終受信", "9分前", "-", "-"], ["除水速度", "不明", "-", "-"]]
+        },
+        deviceTrend: {
+          monitor: { labels: ["-25m", "-20m", "-15m", "-10m", "-5m", "Now"], series: [{ name: "MAP", values: [68, 68, 69, 68, 68, 68] }] },
+          pump: { labels: ["-25m", "-20m", "-15m", "-10m", "-5m", "Now"], series: [{ name: "投与速度", values: [0, 0, 0, 0, 0, 0] }] },
+          crrt: { labels: ["-25m", "-20m", "-15m", "-10m", "-5m", "Now"], series: [{ name: "除水速度", values: [60, 58, 0, 0, 0, 0] }] }
+        },
+        loop: [
+          { label: "状態認識", state: "done", detail: "欠測/遅延データを検出" },
+          { label: "判定", state: "done", detail: "3項目とも保留" },
+          { label: "提案", state: "active", detail: "不足情報の取得タスクを提案" },
+          { label: "実行", state: "pending", detail: "ポンプ接続・採血待ち" },
+          { label: "再評価", state: "pending", detail: "入力補完後ただちに再評価" }
+        ],
+        crrtControl: {
+          ufProposal: "除水設定の自動提案は保留（データ不足）",
+          pressureRiskLevel: "高",
+          pressureRiskDetail: "データ欠損により圧力警報予測不確実性が高い。",
+          pressureAction: "回路点検を優先。手動監視間隔を短縮。",
+          startStop: "開始/終了判定は保留（必要データ未充足）"
+        },
+        history: [
+          { t: "10:20", item: "輸液必要性: 保留", detail: "ポンプ未接続" },
+          { t: "10:25", item: "反応性: 保留", detail: "乳酸未取得" },
+          { t: "10:30", item: "耐性: 保留", detail: "CRRTデータ遅延" }
+        ]
+      }
+    };
+
+    let currentPatient = patients[0];
+    let currentScenario = "shock";
+    let prevView = "view-list";
+    let currentTab = "monitor";
+    let loopSimulated = false;
+
+    function showView(id) {
+      document.querySelectorAll("main > section").forEach(el => el.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      document.body.classList.toggle("monitor-view", id === "view-dashboard");
+    }
+
+    function statusClass(text) {
+      if (text === "安定") return "stable";
+      if (text === "注意") return "warn";
+      if (text === "要確認") return "alert";
+      return "hold";
+    }
+
+    function renderPatients() {
+      const body = document.getElementById("patient-rows");
+      const q = document.getElementById("search-text").value.trim().toLowerCase();
+      const f = document.getElementById("status-filter").value;
+      const rows = patients.filter(p => {
+        const hit = !q || p.id.toLowerCase().includes(q);
+        const fit = f === "all" || p.status === f;
+        return hit && fit;
+      });
+      body.innerHTML = rows.map(p => `
+        <tr>
+          <td>${p.bed}</td>
+          <td>${p.id}</td>
+          <td><span class="status ${statusClass(p.status)}">${p.status}</span></td>
+          <td>${p.updated}</td>
+          <td>${p.devices}</td>
+          <td><button data-id="${p.id}" class="open-dashboard">詳細</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function buildLineChart({ labels, series, width = 620, height = 180 }) {
+      const colors = ["#2563eb", "#dc2626", "#16a34a", "#9333ea"];
+      const allValues = series.flatMap(s => s.values);
+      const minV = Math.min(...allValues);
+      const maxV = Math.max(...allValues);
+      const span = Math.max(1, maxV - minV);
+      const yMin = minV - span * 0.15;
+      const yMax = maxV + span * 0.15;
+      const left = 36;
+      const right = 12;
+      const top = 10;
+      const bottom = 28;
+      const innerW = width - left - right;
+      const innerH = height - top - bottom;
+
+      const x = (idx) => left + (idx * innerW) / Math.max(1, labels.length - 1);
+      const y = (v) => top + ((yMax - v) / (yMax - yMin)) * innerH;
+
+      const yTicks = 4;
+      const yGrid = Array.from({ length: yTicks + 1 }, (_, i) => {
+        const value = yMin + ((yMax - yMin) * i) / yTicks;
+        const py = y(value);
+        return `
+          <line x1="${left}" y1="${py.toFixed(1)}" x2="${width - right}" y2="${py.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" />
+          <text x="${left - 6}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${Math.round(value)}</text>
+        `;
+      }).join("");
+
+      const xLabels = labels.map((label, idx) => `
+        <text x="${x(idx).toFixed(1)}" y="${height - 8}" text-anchor="middle" font-size="10" fill="#64748b">${label}</text>
+      `).join("");
+
+      const paths = series.map((s, i) => {
+        const d = s.values.map((v, idx) => `${idx === 0 ? "M" : "L"} ${x(idx).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+        const points = s.values.map((v, idx) => `
+          <circle cx="${x(idx).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.6" fill="${colors[i % colors.length]}" />
+        `).join("");
+        return `
+          <path d="${d}" fill="none" stroke="${colors[i % colors.length]}" stroke-width="2.2" />
+          ${points}
+        `;
+      }).join("");
+
+      const legend = series.map((s, i) => `
+        <span class="legend-item"><span class="legend-dot" style="background:${colors[i % colors.length]}"></span>${s.name}</span>
+      `).join("");
+
+      return `
+        <div class="chart-wrap">
+          <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="trend-chart">
+            <rect x="${left}" y="${top}" width="${innerW}" height="${innerH}" fill="#ffffff" stroke="#cbd5e1" />
+            ${yGrid}
+            ${paths}
+            ${xLabels}
+          </svg>
+        </div>
+        <div class="chart-legend">${legend}</div>
+      `;
+    }
+
+    function renderDashboard() {
+      const d = scenarioData[currentScenario];
+      document.getElementById("dashboard-title").textContent = `患者ダッシュボード: ${currentPatient.id} (Bed ${currentPatient.bed})`;
+      document.getElementById("patient-meta").textContent = `状態: ${currentPatient.status} | 最終更新: ${currentPatient.updated}`;
+
+      const vitalCards = document.getElementById("vital-cards");
+      vitalCards.innerHTML = Object.entries(d.vitals).map(([k, v]) => `
+        <div class="card"><div class="label">${k}</div><div class="value">${v}</div></div>
+      `).join("");
+      document.getElementById("trend-box").innerHTML = `
+        ${buildLineChart({ labels: d.trendSeries.labels, series: d.trendSeries.series, width: 560, height: 150 })}
+        <div class="small" style="margin-top:6px;">${d.trend}</div>
+      `;
+
+      const need = d.judgement.need;
+      const res = d.judgement.response;
+      const tol = d.judgement.tolerance;
+      const judgeCards = [
+        { type: "need", data: need },
+        { type: "response", data: res },
+        { type: "tolerance", data: tol }
+      ];
+      document.getElementById("judge-cards").innerHTML = judgeCards.map(card => {
+        const meta = judgementMeta[card.type];
+        const options = meta.options.map(opt => `
+          <span class="option-pill ${opt === card.data.text ? "active" : ""}">${opt}</span>
+        `).join("");
+        return `
+          <div class="judge-card">
+            <div class="judge-header">
+              <div class="judge-title">${meta.label}</div>
+              <button data-type="${card.type}" class="judge-detail">詳細</button>
+            </div>
+            <div class="judge-result"><span class="status ${card.data.cls}">${card.data.text}</span></div>
+            <div class="judge-options">${options}</div>
+            <div class="action-box">
+              提案アクション: ${card.data.action}<br>
+              再評価: ${card.data.reassess}
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("reason-summary").textContent = d.reason;
+      document.getElementById("missing-summary").textContent = d.missing;
+
+      const pressureRisk = d.crrtControl.pressureRiskLevel;
+      const missingItems = d.missing === "追加情報なし" ? [] : d.missing.split("、");
+      let situation = "循環は概ね安定";
+      if (need.text === "必要" || pressureRisk === "高") {
+        situation = "循環不安定リスク高";
+      } else if (need.text === "やや必要" || pressureRisk === "中" || need.text === "保留") {
+        situation = "要注意（追加確認が必要）";
+      }
+      document.getElementById("situation-alert").textContent = situation;
+      document.getElementById("primary-action").textContent = `${need.action} / ${need.reassess}`;
+      const critical = [
+        `CRRT警報リスク: ${pressureRisk}`,
+        ...missingItems.slice(0, 2),
+        `次評価: ${res.reassess}`
+      ].slice(0, 3);
+      document.getElementById("critical-items").innerHTML = critical.map(item => `<li>${item}</li>`).join("");
+
+      const stateClass = (state) => state === "done" ? "done" : state === "active" ? "active" : "";
+      document.getElementById("loop-timeline").innerHTML = d.loop.map((s, i) => `
+        <div class="step-item ${stateClass(s.state)}">
+          <strong>${i + 1}. ${s.label}</strong><br>
+          <span>${s.detail}</span>
+        </div>
+      `).join("");
+
+      const riskMap = { "高": "risk-high", "中": "risk-mid", "低": "risk-low" };
+      document.getElementById("crrt-uf-proposal").textContent = d.crrtControl.ufProposal;
+      document.getElementById("crrt-pressure-risk").innerHTML = `
+        リスク: <span class="${riskMap[d.crrtControl.pressureRiskLevel] || ""}">${d.crrtControl.pressureRiskLevel}</span><br>
+        ${d.crrtControl.pressureRiskDetail}
+      `;
+      document.getElementById("crrt-pressure-action").textContent = `設定変更提案: ${d.crrtControl.pressureAction}`;
+      document.getElementById("crrt-start-stop").textContent = d.crrtControl.startStop;
+
+      if (!loopSimulated) {
+        document.getElementById("simulate-log").textContent = "";
+      }
+
+      const deviceSummary = document.getElementById("device-summary");
+      deviceSummary.innerHTML = `
+        <div class="card"><div class="label">患者モニタ</div><div class="value" style="font-size:16px;">接続中</div><div class="small">最終受信 10:32:10</div></div>
+        <div class="card"><div class="label">輸液ポンプ</div><div class="value" style="font-size:16px;">${currentScenario === "missing" ? "未接続" : "接続中"}</div><div class="small">最終受信 ${currentScenario === "missing" ? "なし" : "10:32:08"}</div></div>
+        <div class="card"><div class="label">CRRT装置</div><div class="value" style="font-size:16px;">接続中</div><div class="small">最終受信 ${currentScenario === "missing" ? "9分前" : "10:31:59"}</div></div>
+      `;
+    }
+
+    function renderDeviceTab() {
+      const d = scenarioData[currentScenario].device[currentTab];
+      const trend = scenarioData[currentScenario].deviceTrend[currentTab];
+      const title = currentTab === "monitor" ? "患者モニタ" : currentTab === "pump" ? "輸液ポンプ" : "CRRT装置";
+      const rows = d.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
+      document.getElementById("device-content").innerHTML = `
+        <div class="card">
+          <div class="label">${title}</div>
+          <div class="small">接続状態: ${currentScenario === "missing" && currentTab === "pump" ? "未接続" : "接続中"}</div>
+          <table style="margin-top:8px;">
+            <thead><tr><th>指標</th><th>現在値</th><th>5分平均</th><th>トレンド</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="trend" style="margin-top:8px;">${buildLineChart({ labels: trend.labels, series: trend.series, width: 620, height: 160 })}</div>
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const items = scenarioData[currentScenario].history;
+      document.getElementById("history-list").innerHTML = items.map(i => `
+        <div class="event">
+          <div class="time">${i.t}</div>
+          <strong>${i.item}</strong><br>
+          <span>${i.detail}</span>
+        </div>
+      `).join("");
+    }
+
+    function openModal(type) {
+      const d = scenarioData[currentScenario];
+      const titleMap = { need: "輸液必要性", response: "反応性", tolerance: "耐性" };
+      const result = d.judgement[type];
+      document.getElementById("modal-title").textContent = `判定詳細: ${titleMap[type]}`;
+      document.getElementById("modal-body").innerHTML = `
+        <p><strong>判定結果:</strong> ${result.text}</p>
+        <p><strong>提案アクション:</strong> ${result.action}</p>
+        <p><strong>再評価:</strong> ${result.reassess}</p>
+        <p><strong>根拠:</strong> ${d.reason}</p>
+        <p><strong>不足情報:</strong> ${d.missing}</p>
+        <p class="small">本結果は提案であり、治療判断を代替しません。</p>
+      `;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+    }
+
+    document.getElementById("login-btn").addEventListener("click", () => {
+      renderPatients();
+      showView("view-list");
+    });
+
+    document.getElementById("search-text").addEventListener("input", renderPatients);
+    document.getElementById("status-filter").addEventListener("change", renderPatients);
+
+    document.addEventListener("click", (e) => {
+      if (e.target.classList.contains("open-dashboard")) {
+        const id = e.target.getAttribute("data-id");
+        currentPatient = patients.find(p => p.id === id) || patients[0];
+        renderDashboard();
+        showView("view-dashboard");
+      }
+      if (e.target.classList.contains("judge-detail")) {
+        openModal(e.target.getAttribute("data-type"));
+      }
+      if (e.target.classList.contains("tab")) {
+        currentTab = e.target.getAttribute("data-tab");
+        document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+        e.target.classList.add("active");
+        renderDeviceTab();
+      }
+    });
+
+    document.getElementById("close-modal").addEventListener("click", () => {
+      document.getElementById("modal-backdrop").classList.add("hidden");
+    });
+    document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modal-backdrop") e.currentTarget.classList.add("hidden");
+    });
+
+    document.getElementById("back-to-list").addEventListener("click", () => showView("view-list"));
+    document.getElementById("open-device-detail").addEventListener("click", () => {
+      prevView = "view-dashboard";
+      renderDeviceTab();
+      showView("view-device");
+    });
+    document.getElementById("open-history").addEventListener("click", () => {
+      prevView = "view-dashboard";
+      renderHistory();
+      showView("view-history");
+    });
+    document.getElementById("back-to-dashboard-from-device").addEventListener("click", () => showView("view-dashboard"));
+    document.getElementById("back-to-dashboard-from-history").addEventListener("click", () => showView("view-dashboard"));
+    document.getElementById("refresh-device").addEventListener("click", renderDeviceTab);
+
+    document.getElementById("to-settings").addEventListener("click", () => {
+      prevView = "view-list";
+      showView("view-settings");
+    });
+    document.getElementById("open-settings").addEventListener("click", () => {
+      prevView = "view-dashboard";
+      showView("view-settings");
+    });
+    document.getElementById("back-from-settings").addEventListener("click", () => showView(prevView));
+    document.getElementById("apply-scenario").addEventListener("click", () => {
+      currentScenario = document.getElementById("scenario-select").value;
+      loopSimulated = false;
+      renderDashboard();
+      renderDeviceTab();
+      renderHistory();
+      showView(prevView);
+    });
+
+    document.getElementById("simulate-approve").addEventListener("click", () => {
+      loopSimulated = true;
+      document.getElementById("simulate-log").textContent = "提案採用: 医師承認 -> 看護実施（デモ記録）";
+      document.getElementById("loop-timeline").innerHTML = `
+        <div class="step-item done"><strong>1. 状態認識</strong><br><span>データ収集済み</span></div>
+        <div class="step-item done"><strong>2. 判定</strong><br><span>判定結果を確定</span></div>
+        <div class="step-item done"><strong>3. 提案</strong><br><span>輸液 + CRRT提案を提示</span></div>
+        <div class="step-item active"><strong>4. 実行</strong><br><span>承認済み。実施中</span></div>
+        <div class="step-item"><strong>5. 再評価</strong><br><span>予定時刻に待機</span></div>
+      `;
+    });
+
+    document.getElementById("simulate-reassess").addEventListener("click", () => {
+      loopSimulated = true;
+      document.getElementById("simulate-log").textContent = "再評価実行: MAP上昇・HR改善を確認（デモ）";
+      document.getElementById("loop-timeline").innerHTML = `
+        <div class="step-item done"><strong>1. 状態認識</strong><br><span>再評価用データを取得</span></div>
+        <div class="step-item done"><strong>2. 判定</strong><br><span>前回提案の反応を評価</span></div>
+        <div class="step-item done"><strong>3. 提案</strong><br><span>次アクションを更新</span></div>
+        <div class="step-item done"><strong>4. 実行</strong><br><span>実施完了</span></div>
+        <div class="step-item active"><strong>5. 再評価</strong><br><span>ループ継続中（次サイクルへ）</span></div>
+      `;
+    });
+
+    renderPatients();
+  </script>
+</body>
+</html>
