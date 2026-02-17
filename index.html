@@ -208,11 +208,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
 
     .judge-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: #1e293b;
     }
@@ -306,14 +306,15 @@
       font-size: 12px;
     }
 
-    .action-box {
-      margin-top: 6px;
-      padding: 6px;
-      border-radius: 8px;
-      border: 1px solid #dbeafe;
-      background: #eff6ff;
+    .judge-action-list {
+      margin: 0;
+      padding-left: 16px;
       font-size: 12px;
-      color: #1e3a8a;
+      line-height: 1.4;
+    }
+
+    .judge-action-list li {
+      margin-bottom: 2px;
     }
 
     .loop-grid {
@@ -379,26 +380,25 @@
     .risk-low { color: #15803d; font-weight: 700; }
 
     .dashboard-monitor {
-      min-height: calc(100vh - 78px);
-      height: auto;
+      height: calc(100vh - 78px);
       margin: 0;
       display: grid;
       grid-template-rows: auto 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .dashboard-header {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 8px 10px;
     }
 
     .headline {
       display: grid;
       grid-template-columns: 1.2fr 1fr 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 6px;
+      margin-top: 6px;
     }
 
     .headline .card {
@@ -412,7 +412,7 @@
 
     .critical .value {
       color: #991b1b;
-      font-size: 18px;
+      font-size: 16px;
     }
 
     .dashboard-grid {
@@ -420,7 +420,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-template-rows: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .dash-panel {
@@ -428,16 +428,16 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       overflow: auto;
     }
 
     .dash-panel h3 {
       margin: 0;
-      font-size: 16px;
+      font-size: 15px;
     }
 
     .compact-row {
@@ -451,7 +451,7 @@
     .critical-list {
       margin: 0;
       padding-left: 18px;
-      font-size: 13px;
+      font-size: 12px;
     }
 
     .critical-list li {
@@ -469,8 +469,8 @@
     }
 
     .small-buttons button {
-      padding: 6px 10px;
-      font-size: 13px;
+      padding: 5px 8px;
+      font-size: 12px;
     }
 
     body.monitor-view {
@@ -481,7 +481,17 @@
       min-height: calc(100vh - 56px);
       height: auto;
       overflow: auto;
-      padding-bottom: 20px;
+      padding-bottom: 8px;
+    }
+
+    .history-mini {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+    }
+
+    .history-mini li {
+      margin-bottom: 3px;
     }
 
     .tabs {
@@ -614,11 +624,16 @@
           <h3>バイタルとデバイス状態</h3>
           <div class="cards" id="vital-cards"></div>
           <div class="grid three" id="device-summary"></div>
+          <div class="trend" id="trend-box"></div>
         </div>
 
         <div class="dash-panel">
           <h3>輸液判定（4択）</h3>
           <div class="judge-cards" id="judge-cards"></div>
+          <div class="card" style="margin:0;">
+            <div class="label">提案アクション（要点）</div>
+            <ul id="judge-action-summary" class="judge-action-list"></ul>
+          </div>
           <div class="compact-row">
             <div class="card" style="flex:1; margin:0;">
               <div class="label">根拠サマリ</div>
@@ -632,8 +647,12 @@
         </div>
 
         <div class="dash-panel">
-          <h3>トレンド（4h）</h3>
-          <div class="trend" id="trend-box"></div>
+          <h3>重要イベント（最新）</h3>
+          <ul class="history-mini" id="history-preview"></ul>
+          <div class="small-buttons">
+            <button id="open-history-quick">履歴詳細</button>
+            <button id="open-device-detail-quick">デバイス詳細</button>
+          </div>
         </div>
 
         <div class="dash-panel">
@@ -992,7 +1011,7 @@
         <div class="card"><div class="label">${k}</div><div class="value">${v}</div></div>
       `).join("");
       document.getElementById("trend-box").innerHTML = `
-        ${buildLineChart({ labels: d.trendSeries.labels, series: d.trendSeries.series, width: 560, height: 150 })}
+        ${buildLineChart({ labels: d.trendSeries.labels, series: d.trendSeries.series, width: 500, height: 120 })}
         <div class="small" style="margin-top:6px;">${d.trend}</div>
       `;
 
@@ -1017,13 +1036,14 @@
             </div>
             <div class="judge-result"><span class="status ${card.data.cls}">${card.data.text}</span></div>
             <div class="judge-options">${options}</div>
-            <div class="action-box">
-              提案アクション: ${card.data.action}<br>
-              再評価: ${card.data.reassess}
-            </div>
           </div>
         `;
       }).join("");
+      document.getElementById("judge-action-summary").innerHTML = [
+        `<li>必要性: ${need.action}（${need.reassess}）</li>`,
+        `<li>反応性: ${res.action}（${res.reassess}）</li>`,
+        `<li>耐性: ${tol.action}（${tol.reassess}）</li>`
+      ].join("");
       document.getElementById("reason-summary").textContent = d.reason;
       document.getElementById("missing-summary").textContent = d.missing;
 
@@ -1043,6 +1063,7 @@
         `次評価: ${res.reassess}`
       ].slice(0, 3);
       document.getElementById("critical-items").innerHTML = critical.map(item => `<li>${item}</li>`).join("");
+      document.getElementById("history-preview").innerHTML = d.history.slice(-3).map(h => `<li>${h.t} ${h.item}</li>`).join("");
 
       const stateClass = (state) => state === "done" ? "done" : state === "active" ? "active" : "";
       document.getElementById("loop-timeline").innerHTML = d.loop.map((s, i) => `
@@ -1164,6 +1185,16 @@
       prevView = "view-dashboard";
       renderHistory();
       showView("view-history");
+    });
+    document.getElementById("open-history-quick").addEventListener("click", () => {
+      prevView = "view-dashboard";
+      renderHistory();
+      showView("view-history");
+    });
+    document.getElementById("open-device-detail-quick").addEventListener("click", () => {
+      prevView = "view-dashboard";
+      renderDeviceTab();
+      showView("view-device");
     });
     document.getElementById("back-to-dashboard-from-device").addEventListener("click", () => showView("view-dashboard"));
     document.getElementById("back-to-dashboard-from-history").addEventListener("click", () => showView("view-dashboard"));
