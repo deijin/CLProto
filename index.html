@@ -172,6 +172,10 @@
     .status.hold { background: var(--hold); }
     .status.suggest { background: var(--primary); }
     .status.neutral { background: #475569; }
+    .status {
+      font-size: 13px;
+      padding: 3px 9px;
+    }
 
     .cards {
       display: grid;
@@ -192,8 +196,8 @@
 
     .judge-cards {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: 1fr;
+      gap: 6px;
       margin-bottom: 6px;
     }
 
@@ -201,48 +205,48 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       background: #f8fafc;
-      padding: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .judge-header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 4px;
+      gap: 10px;
+      margin-bottom: 0;
     }
 
     .judge-title {
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 700;
       color: #1e293b;
     }
 
     .judge-result {
-      font-size: 16px;
+      font-size: 20px;
       font-weight: 800;
-      margin-bottom: 6px;
+      margin-bottom: 0;
     }
 
-    .judge-options {
+    .judge-sub {
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .judge-left {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .judge-right {
       display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .option-pill {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      border-radius: 999px;
-      padding: 3px 7px;
-      font-size: 11px;
-      color: #334155;
-    }
-
-    .option-pill.active {
-      border-color: #93c5fd;
-      background: #dbeafe;
-      color: #1d4ed8;
-      font-weight: 700;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .label {
@@ -334,6 +338,16 @@
       .dashboard-grid, .headline, .step-list, .judge-cards {
         grid-template-columns: 1fr;
       }
+      .dashboard-grid {
+        grid-template-areas:
+          "vitals"
+          "judge"
+          "crrt"
+          "summary";
+      }
+      .dash-panel.no-scroll {
+        overflow: auto;
+      }
       body.monitor-view {
         overflow: auto;
       }
@@ -415,24 +429,84 @@
       font-size: 16px;
     }
 
+    .headline .card .value {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .tone-danger {
+      border-color: #fecaca !important;
+      background: #fef2f2 !important;
+    }
+
+    .tone-warn {
+      border-color: #fde68a !important;
+      background: #fffbeb !important;
+    }
+
+    .tone-info {
+      border-color: #bfdbfe !important;
+      background: #eff6ff !important;
+    }
+
+    .priority-chip {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-right: 6px;
+    }
+
+    .chip-danger {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .chip-warn {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .chip-info {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+
     .dashboard-grid {
       min-height: 0;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 8px;
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        "vitals crrt"
+        "judge summary";
+      gap: 10px;
     }
+
+    .panel-vitals { grid-area: vitals; }
+    .panel-judge { grid-area: judge; }
+    .panel-crrt { grid-area: crrt; }
+    .panel-summary { grid-area: summary; }
 
     .dash-panel {
       min-height: 0;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       overflow: auto;
+    }
+
+    .dash-panel.no-scroll {
+      overflow: hidden;
     }
 
     .dash-panel h3 {
@@ -457,6 +531,10 @@
     .critical-list li {
       margin-bottom: 2px;
     }
+
+    .critical-list .danger { color: #991b1b; font-weight: 700; }
+    .critical-list .warn { color: #92400e; font-weight: 700; }
+    .critical-list .info { color: #1d4ed8; font-weight: 700; }
 
     .risk-card .value {
       font-size: 16px;
@@ -605,7 +683,7 @@
           </div>
           <div class="card">
             <div class="label">優先アクション</div>
-            <div id="primary-action">輸液評価を優先</div>
+            <div id="primary-action" class="value">輸液評価を優先</div>
           </div>
           <div class="card">
             <div class="label">要確認項目</div>
@@ -620,66 +698,66 @@
       </div>
 
       <div class="dashboard-grid">
-        <div class="dash-panel">
+        <div class="dash-panel panel-vitals">
           <h3>バイタルとデバイス状態</h3>
           <div class="cards" id="vital-cards"></div>
           <div class="grid three" id="device-summary"></div>
           <div class="trend" id="trend-box"></div>
         </div>
 
-        <div class="dash-panel">
+        <div class="dash-panel no-scroll panel-judge">
           <h3>輸液判定（4択）</h3>
           <div class="judge-cards" id="judge-cards"></div>
-          <div class="card" style="margin:0;">
-            <div class="label">提案アクション（要点）</div>
-            <ul id="judge-action-summary" class="judge-action-list"></ul>
-          </div>
-          <div class="compact-row">
-            <div class="card" style="flex:1; margin:0;">
-              <div class="label">根拠サマリ</div>
-              <div id="reason-summary">MAP低下、尿量低下、CRRT除水速度上昇</div>
-            </div>
-            <div class="card" style="flex:1; margin:0;">
-              <div class="label">不足情報</div>
-              <div id="missing-summary">乳酸の最新値が未取得</div>
-            </div>
+          <div class="simple-block">
+            <div class="label">最優先アクション</div>
+            <div id="primary-action-compact" class="big-text">輸液評価を優先</div>
           </div>
         </div>
 
-        <div class="dash-panel">
-          <h3>重要イベント（最新）</h3>
-          <ul class="history-mini" id="history-preview"></ul>
-          <div class="small-buttons">
-            <button id="open-history-quick">履歴詳細</button>
-            <button id="open-device-detail-quick">デバイス詳細</button>
-          </div>
-        </div>
-
-        <div class="dash-panel">
-          <h3>クローズドループ / CRRT提案</h3>
+        <div class="dash-panel panel-crrt">
+          <h3>CRRT要点</h3>
           <div class="crrt-box" style="margin:0;">
             <div class="label">圧力警報予測 / 設定変更提案</div>
             <div id="crrt-pressure-risk"></div>
             <div class="small" id="crrt-pressure-action" style="margin-top:4px;"></div>
           </div>
-          <div class="step-list" id="loop-timeline"></div>
-          <div class="compact-row">
-            <div class="crrt-box" style="flex:1; margin:0;">
-              <div class="label">CRRT 除水提案</div>
-              <div id="crrt-uf-proposal"></div>
-            </div>
-            <div class="crrt-box" style="flex:1; margin:0;">
-              <div class="label">CRRT 開始/終了</div>
-              <div id="crrt-start-stop"></div>
-            </div>
+          <div class="simple-block">
+            <div class="label">除水提案</div>
+            <div id="crrt-uf-proposal" class="big-text"></div>
+          </div>
+          <div class="simple-block">
+            <div class="label">開始/終了判断</div>
+            <div id="crrt-start-stop" class="big-text"></div>
           </div>
           <div class="small-buttons">
-            <button class="primary" id="simulate-approve">提案採用（デモ）</button>
-            <button id="simulate-reassess">再評価（デモ）</button>
-            <span class="small" id="simulate-log"></span>
+            <button id="open-device-detail-quick">デバイス詳細</button>
+          </div>
+        </div>
+
+        <div class="dash-panel panel-summary">
+          <h3>重要サマリ</h3>
+          <div class="simple-block tone-info">
+            <div class="label">根拠サマリ</div>
+            <div id="reason-summary" class="big-text"></div>
+          </div>
+          <div class="simple-block tone-warn">
+            <div class="label">不足情報</div>
+            <div id="missing-summary" class="big-text"></div>
+          </div>
+          <div class="simple-block">
+            <div class="label">次の再評価</div>
+            <div id="next-reassess" class="big-text"></div>
+          </div>
+          <div class="small-buttons">
+            <button id="open-history-quick">履歴詳細</button>
+            <button id="open-device-detail-summary">デバイス詳細</button>
           </div>
         </div>
       </div>
+      <div id="history-preview" class="hidden"></div>
+      <div id="loop-timeline" class="hidden"></div>
+      <div id="judge-action-summary" class="hidden"></div>
+      <span id="simulate-log" class="hidden"></span>
     </section>
 
     <section id="view-device" class="panel hidden">
@@ -1025,57 +1103,84 @@
       ];
       document.getElementById("judge-cards").innerHTML = judgeCards.map(card => {
         const meta = judgementMeta[card.type];
-        const options = meta.options.map(opt => `
-          <span class="option-pill ${opt === card.data.text ? "active" : ""}">${opt}</span>
-        `).join("");
         return `
           <div class="judge-card">
-            <div class="judge-header">
+            <div class="judge-left">
               <div class="judge-title">${meta.label}</div>
+              <div class="judge-sub">再評価: ${card.data.reassess}</div>
+            </div>
+            <div class="judge-right">
+              <div class="judge-result"><span class="status ${card.data.cls}">${card.data.text}</span></div>
               <button data-type="${card.type}" class="judge-detail">詳細</button>
             </div>
-            <div class="judge-result"><span class="status ${card.data.cls}">${card.data.text}</span></div>
-            <div class="judge-options">${options}</div>
           </div>
         `;
       }).join("");
-      document.getElementById("judge-action-summary").innerHTML = [
+      const actionCompact = document.getElementById("primary-action-compact");
+      if (actionCompact) actionCompact.textContent = need.action;
+      const judgeSummary = document.getElementById("judge-action-summary");
+      if (judgeSummary) judgeSummary.innerHTML = [
         `<li>必要性: ${need.action}（${need.reassess}）</li>`,
         `<li>反応性: ${res.action}（${res.reassess}）</li>`,
         `<li>耐性: ${tol.action}（${tol.reassess}）</li>`
       ].join("");
-      document.getElementById("reason-summary").textContent = d.reason;
-      document.getElementById("missing-summary").textContent = d.missing;
+      const reasonEl = document.getElementById("reason-summary");
+      if (reasonEl) reasonEl.textContent = d.reason;
+      const missingEl = document.getElementById("missing-summary");
+      if (missingEl) missingEl.textContent = d.missing;
+      const nextReassessEl = document.getElementById("next-reassess");
+      if (nextReassessEl) nextReassessEl.textContent = res.reassess;
 
       const pressureRisk = d.crrtControl.pressureRiskLevel;
       const missingItems = d.missing === "追加情報なし" ? [] : d.missing.split("、");
       let situation = "循環は概ね安定";
+      let severity = "info";
       if (need.text === "必要" || pressureRisk === "高") {
         situation = "循環不安定リスク高";
+        severity = "danger";
       } else if (need.text === "やや必要" || pressureRisk === "中" || need.text === "保留") {
         situation = "要注意（追加確認が必要）";
+        severity = "warn";
       }
-      document.getElementById("situation-alert").textContent = situation;
-      document.getElementById("primary-action").textContent = `${need.action} / ${need.reassess}`;
+      const situationCard = document.getElementById("situation-alert").closest(".card");
+      const actionCard = document.getElementById("primary-action").closest(".card");
+      situationCard.classList.remove("tone-danger", "tone-warn", "tone-info");
+      actionCard.classList.remove("tone-danger", "tone-warn", "tone-info");
+      situationCard.classList.add(severity === "danger" ? "tone-danger" : severity === "warn" ? "tone-warn" : "tone-info");
+      actionCard.classList.add(severity === "danger" ? "tone-danger" : severity === "warn" ? "tone-warn" : "tone-info");
+
+      const sevChip = severity === "danger"
+        ? `<span class="priority-chip chip-danger">緊急</span>`
+        : severity === "warn"
+          ? `<span class="priority-chip chip-warn">注意</span>`
+          : `<span class="priority-chip chip-info">通知</span>`;
+      document.getElementById("situation-alert").innerHTML = `${sevChip}${situation}`;
+      document.getElementById("primary-action").innerHTML = `${sevChip}${need.action}<br><span class="small">再評価: ${need.reassess}</span>`;
+
       const critical = [
-        `CRRT警報リスク: ${pressureRisk}`,
-        ...missingItems.slice(0, 2),
-        `次評価: ${res.reassess}`
+        `<span class="${pressureRisk === "高" ? "danger" : pressureRisk === "中" ? "warn" : "info"}">CRRT警報リスク: ${pressureRisk}</span>`,
+        ...missingItems.slice(0, 2).map(item => `<span class="warn">${item}</span>`),
+        `<span class="info">次評価: ${res.reassess}</span>`
       ].slice(0, 3);
       document.getElementById("critical-items").innerHTML = critical.map(item => `<li>${item}</li>`).join("");
-      document.getElementById("history-preview").innerHTML = d.history.slice(-3).map(h => `<li>${h.t} ${h.item}</li>`).join("");
+      const historyPreview = document.getElementById("history-preview");
+      if (historyPreview) historyPreview.innerHTML = d.history.slice(-3).map(h => `<li>${h.t} ${h.item}</li>`).join("");
 
       const stateClass = (state) => state === "done" ? "done" : state === "active" ? "active" : "";
-      document.getElementById("loop-timeline").innerHTML = d.loop.map((s, i) => `
-        <div class="step-item ${stateClass(s.state)}">
-          <strong>${i + 1}. ${s.label}</strong><br>
-          <span>${s.detail}</span>
-        </div>
-      `).join("");
+      const loopTimeline = document.getElementById("loop-timeline");
+      if (loopTimeline) {
+        loopTimeline.innerHTML = d.loop.map((s, i) => `
+          <div class="step-item ${stateClass(s.state)}">
+            <strong>${i + 1}. ${s.label}</strong><br>
+            <span>${s.detail}</span>
+          </div>
+        `).join("");
+      }
 
       const riskMap = { "高": "risk-high", "中": "risk-mid", "低": "risk-low" };
       document.getElementById("crrt-uf-proposal").textContent = d.crrtControl.ufProposal;
       document.getElementById("crrt-pressure-risk").innerHTML = `
+        <span class="priority-chip ${d.crrtControl.pressureRiskLevel === "高" ? "chip-danger" : d.crrtControl.pressureRiskLevel === "中" ? "chip-warn" : "chip-info"}">圧力警報予測</span>
         リスク: <span class="${riskMap[d.crrtControl.pressureRiskLevel] || ""}">${d.crrtControl.pressureRiskLevel}</span><br>
         ${d.crrtControl.pressureRiskDetail}
       `;
@@ -1196,6 +1301,11 @@
       renderDeviceTab();
       showView("view-device");
     });
+    document.getElementById("open-device-detail-summary").addEventListener("click", () => {
+      prevView = "view-dashboard";
+      renderDeviceTab();
+      showView("view-device");
+    });
     document.getElementById("back-to-dashboard-from-device").addEventListener("click", () => showView("view-dashboard"));
     document.getElementById("back-to-dashboard-from-history").addEventListener("click", () => showView("view-dashboard"));
     document.getElementById("refresh-device").addEventListener("click", renderDeviceTab);
@@ -1218,29 +1328,35 @@
       showView(prevView);
     });
 
-    document.getElementById("simulate-approve").addEventListener("click", () => {
-      loopSimulated = true;
-      document.getElementById("simulate-log").textContent = "提案採用: 医師承認 -> 看護実施（デモ記録）";
-      document.getElementById("loop-timeline").innerHTML = `
-        <div class="step-item done"><strong>1. 状態認識</strong><br><span>データ収集済み</span></div>
-        <div class="step-item done"><strong>2. 判定</strong><br><span>判定結果を確定</span></div>
-        <div class="step-item done"><strong>3. 提案</strong><br><span>輸液 + CRRT提案を提示</span></div>
-        <div class="step-item active"><strong>4. 実行</strong><br><span>承認済み。実施中</span></div>
-        <div class="step-item"><strong>5. 再評価</strong><br><span>予定時刻に待機</span></div>
-      `;
-    });
+    const simulateApproveBtn = document.getElementById("simulate-approve");
+    if (simulateApproveBtn) {
+      simulateApproveBtn.addEventListener("click", () => {
+        loopSimulated = true;
+        document.getElementById("simulate-log").textContent = "提案採用: 医師承認 -> 看護実施（デモ記録）";
+        document.getElementById("loop-timeline").innerHTML = `
+          <div class="step-item done"><strong>1. 状態認識</strong><br><span>データ収集済み</span></div>
+          <div class="step-item done"><strong>2. 判定</strong><br><span>判定結果を確定</span></div>
+          <div class="step-item done"><strong>3. 提案</strong><br><span>輸液 + CRRT提案を提示</span></div>
+          <div class="step-item active"><strong>4. 実行</strong><br><span>承認済み。実施中</span></div>
+          <div class="step-item"><strong>5. 再評価</strong><br><span>予定時刻に待機</span></div>
+        `;
+      });
+    }
 
-    document.getElementById("simulate-reassess").addEventListener("click", () => {
-      loopSimulated = true;
-      document.getElementById("simulate-log").textContent = "再評価実行: MAP上昇・HR改善を確認（デモ）";
-      document.getElementById("loop-timeline").innerHTML = `
-        <div class="step-item done"><strong>1. 状態認識</strong><br><span>再評価用データを取得</span></div>
-        <div class="step-item done"><strong>2. 判定</strong><br><span>前回提案の反応を評価</span></div>
-        <div class="step-item done"><strong>3. 提案</strong><br><span>次アクションを更新</span></div>
-        <div class="step-item done"><strong>4. 実行</strong><br><span>実施完了</span></div>
-        <div class="step-item active"><strong>5. 再評価</strong><br><span>ループ継続中（次サイクルへ）</span></div>
-      `;
-    });
+    const simulateReassessBtn = document.getElementById("simulate-reassess");
+    if (simulateReassessBtn) {
+      simulateReassessBtn.addEventListener("click", () => {
+        loopSimulated = true;
+        document.getElementById("simulate-log").textContent = "再評価実行: MAP上昇・HR改善を確認（デモ）";
+        document.getElementById("loop-timeline").innerHTML = `
+          <div class="step-item done"><strong>1. 状態認識</strong><br><span>再評価用データを取得</span></div>
+          <div class="step-item done"><strong>2. 判定</strong><br><span>前回提案の反応を評価</span></div>
+          <div class="step-item done"><strong>3. 提案</strong><br><span>次アクションを更新</span></div>
+          <div class="step-item done"><strong>4. 実行</strong><br><span>実施完了</span></div>
+          <div class="step-item active"><strong>5. 再評価</strong><br><span>ループ継続中（次サイクルへ）</span></div>
+        `;
+      });
+    }
 
     renderPatients();
   </script>
