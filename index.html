@@ -379,7 +379,8 @@
     .risk-low { color: #15803d; font-weight: 700; }
 
     .dashboard-monitor {
-      height: calc(100vh - 78px);
+      min-height: calc(100vh - 78px);
+      height: auto;
       margin: 0;
       display: grid;
       grid-template-rows: auto 1fr;
@@ -395,7 +396,7 @@
 
     .headline {
       display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-columns: 1.2fr 1fr 1fr 1fr;
       gap: 8px;
       margin-top: 8px;
     }
@@ -431,7 +432,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      overflow: hidden;
+      overflow: auto;
     }
 
     .dash-panel h3 {
@@ -457,6 +458,10 @@
       margin-bottom: 2px;
     }
 
+    .risk-card .value {
+      font-size: 16px;
+    }
+
     .small-buttons {
       display: flex;
       gap: 6px;
@@ -469,12 +474,14 @@
     }
 
     body.monitor-view {
-      overflow: hidden;
+      overflow: auto;
     }
 
     body.monitor-view .container {
-      height: calc(100vh - 56px);
-      overflow: hidden;
+      min-height: calc(100vh - 56px);
+      height: auto;
+      overflow: auto;
+      padding-bottom: 20px;
     }
 
     .tabs {
@@ -594,6 +601,11 @@
             <div class="label">要確認項目</div>
             <ul id="critical-items" class="critical-list"></ul>
           </div>
+          <div class="card risk-card">
+            <div class="label">圧力警報予測</div>
+            <div class="value" id="headline-pressure-risk">中</div>
+            <div class="small" id="headline-pressure-action"></div>
+          </div>
         </div>
       </div>
 
@@ -626,6 +638,11 @@
 
         <div class="dash-panel">
           <h3>クローズドループ / CRRT提案</h3>
+          <div class="crrt-box" style="margin:0;">
+            <div class="label">圧力警報予測 / 設定変更提案</div>
+            <div id="crrt-pressure-risk"></div>
+            <div class="small" id="crrt-pressure-action" style="margin-top:4px;"></div>
+          </div>
           <div class="step-list" id="loop-timeline"></div>
           <div class="compact-row">
             <div class="crrt-box" style="flex:1; margin:0;">
@@ -636,11 +653,6 @@
               <div class="label">CRRT 開始/終了</div>
               <div id="crrt-start-stop"></div>
             </div>
-          </div>
-          <div class="crrt-box" style="margin:0;">
-            <div class="label">圧力警報予測 / 設定変更提案</div>
-            <div id="crrt-pressure-risk"></div>
-            <div class="small" id="crrt-pressure-action" style="margin-top:4px;"></div>
           </div>
           <div class="small-buttons">
             <button class="primary" id="simulate-approve">提案採用（デモ）</button>
@@ -1048,6 +1060,9 @@
       `;
       document.getElementById("crrt-pressure-action").textContent = `設定変更提案: ${d.crrtControl.pressureAction}`;
       document.getElementById("crrt-start-stop").textContent = d.crrtControl.startStop;
+      document.getElementById("headline-pressure-risk").className = `value ${riskMap[d.crrtControl.pressureRiskLevel] || ""}`;
+      document.getElementById("headline-pressure-risk").textContent = `リスク ${d.crrtControl.pressureRiskLevel}`;
+      document.getElementById("headline-pressure-action").textContent = d.crrtControl.pressureAction;
 
       if (!loopSimulated) {
         document.getElementById("simulate-log").textContent = "";
